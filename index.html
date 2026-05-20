@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculadora de Horas</title>
+    <meta name="description" content="Calculadora de Horas simple para sumar horas, restar descansos y obtener el total trabajado.">
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #202124;
+        background: #f5f7fb;
+        line-height: 1.5;
+      }
+
+      header {
+        background: #ffffff;
+        border-bottom: 1px solid #dde3ee;
+        padding: 32px 20px;
+        text-align: center;
+      }
+
+      header h1 {
+        margin: 0 0 10px;
+        font-size: 34px;
+      }
+
+      header p {
+        margin: 0 auto;
+        max-width: 680px;
+        color: #5f6775;
+      }
+
+      main {
+        width: min(920px, calc(100% - 32px));
+        margin: 28px auto;
+      }
+
+      .panel {
+        background: #ffffff;
+        border: 1px solid #dde3ee;
+        border-radius: 8px;
+        padding: 22px;
+        margin-bottom: 20px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 700;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid #c8d0dc;
+        border-radius: 6px;
+        padding: 11px;
+        font-size: 16px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 6px;
+        background: #1664d9;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+        padding: 12px 18px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #0f56bf;
+      }
+
+      .actions {
+        margin-top: 16px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .result {
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 6px;
+        background: #eef5ff;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        font-size: 24px;
+      }
+
+      a {
+        color: #1664d9;
+      }
+
+      footer {
+        width: min(920px, calc(100% - 32px));
+        margin: 28px auto;
+        color: #687385;
+        font-size: 14px;
+        text-align: center;
+      }
+
+      @media (max-width: 720px) {
+        header h1 {
+          font-size: 28px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Calculadora de Horas</h1>
+      <p>Una herramienta sencilla para calcular horas trabajadas, restar pausas y obtener un total claro en formato decimal y horas/minutos.</p>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="calculator-title">
+        <h2 id="calculator-title">Calculadora simple</h2>
+        <div class="grid">
+          <div>
+            <label for="start">Hora de inicio</label>
+            <input id="start" type="time" value="09:00">
+          </div>
+          <div>
+            <label for="end">Hora de fin</label>
+            <input id="end" type="time" value="17:30">
+          </div>
+          <div>
+            <label for="break">Descanso en minutos</label>
+            <input id="break" type="number" min="0" value="30">
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="calculate">Calcular horas</button>
+          <button type="button" id="reset">Limpiar</button>
+        </div>
+        <div class="result" id="result">Total: 8 h 0 min (8.00 horas)</div>
+      </section>
+
+      <section class="panel">
+        <h2>Sobre esta Calculadora de Horas</h2>
+        <p>
+          Esta página está pensada como una calculadora básica para sumar jornadas, revisar horas laborales y obtener resultados rápidos.
+          Para una experiencia más completa sobre cálculo de horas, visita
+          <a href="https://horascalc.com/" target="_blank" rel="noopener">HorasCalc.com</a>.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Herramienta relacionada</h2>
+        <p>
+          Si trabajas con notebooks y documentos técnicos, también puedes conocer
+          <a href="https://ipynbtopdf.cc/" target="_blank" rel="noopener">ipynbtopdf.cc</a>,
+          un sitio útil para convertir archivos IPYNB a PDF de forma práctica.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      Calculadora de Horas - página estática simple para GitHub Pages.
+    </footer>
+
+    <script>
+      const startInput = document.getElementById("start");
+      const endInput = document.getElementById("end");
+      const breakInput = document.getElementById("break");
+      const result = document.getElementById("result");
+
+      function toMinutes(value) {
+        const parts = value.split(":").map(Number);
+        return parts[0] * 60 + parts[1];
+      }
+
+      function calculateHours() {
+        const start = toMinutes(startInput.value);
+        let end = toMinutes(endInput.value);
+        const breakMinutes = Math.max(0, Number(breakInput.value) || 0);
+
+        if (end < start) {
+          end += 24 * 60;
+        }
+
+        const totalMinutes = Math.max(0, end - start - breakMinutes);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        const decimal = (totalMinutes / 60).toFixed(2);
+
+        result.textContent = `Total: ${hours} h ${minutes} min (${decimal} horas)`;
+      }
+
+      document.getElementById("calculate").addEventListener("click", calculateHours);
+      document.getElementById("reset").addEventListener("click", () => {
+        startInput.value = "09:00";
+        endInput.value = "17:30";
+        breakInput.value = "30";
+        calculateHours();
+      });
+
+      calculateHours();
+    </script>
+  </body>
+</html>
